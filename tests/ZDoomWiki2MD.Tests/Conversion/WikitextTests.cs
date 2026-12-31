@@ -200,5 +200,17 @@ public class WikitextTests
     public void InlineMarkupAndEscapes(string text, string expected) => Assert.Equal(expected, Wiki.Body(text));
 
     [Fact]
+    public void HeadingInAnArgumentDoesNotSplitItsName()
+    {
+        string body = Wiki.Body("{{Infobox|title=New in VKDoom|bgcolor=#fff5f5|\nIntro.\n\n=== Vertex Shaders ===\n\nText.\n}}\nAfter.");
+
+        Assert.Contains("**New in VKDoom:** Intro.", body);
+        Assert.Contains("Vertex Shaders", body);
+        Assert.Contains("Text.", body);
+        Assert.EndsWith("\n\nAfter.", body);
+        Assert.Equal("v", new Wiki().Page("Test page", "{{T|\na\n=v}}").Template("T", "{{{a}}}").Body());
+    }
+
+    [Fact]
     public void StrayMarkersInTheSourceAreHarmless() => Assert.Equal("a9b", Wiki.Body("a\uE0009\uE001b"));
 }

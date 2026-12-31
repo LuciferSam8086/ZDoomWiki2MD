@@ -82,11 +82,22 @@ internal sealed partial class PreprocessorParser
                 case ']' when Top is { Open: '[' }:
                     i = CloseBrackets(i);
                     break;
-                case '|' when Top is { Open: '{' } element:
+                case '=' when Top is { Open: '{', InHeading: false } element && StartsHeading(i):
+                    element.InHeading = true;
+                    int marks = CountRun(i, '=');
+                    Current.Add(new string('=', marks));
+                    i += marks;
+                    break;
+                case '\n' when Top is { InHeading: true } element:
+                    element.InHeading = false;
+                    Current.Add(c);
+                    i++;
+                    break;
+                case '|' when Top is { Open: '{', InHeading: false } element:
                     element.NextPart();
                     i++;
                     break;
-                case '=' when Top is { Open: '{', CanSplitName: true } element:
+                case '=' when Top is { Open: '{', CanSplitName: true, InHeading: false } element:
                     element.SplitName();
                     i++;
                     break;
@@ -108,6 +119,10 @@ internal sealed partial class PreprocessorParser
     private Element? Top => _stack.Count > 0 ? _stack[^1] : null;
 
     private Accumulator Current => Top?.Current ?? _output;
+
+    /// <summary>A single <c>=</c> at the start of a line still separates the name of an argument.</summary>
+    private bool StartsHeading(int index) =>
+        index > 0 && _text[index - 1] == '\n' && CountRun(index, '=') >= 2;
 
     private int CountRun(int index, char c)
     {
@@ -313,6 +328,9 @@ internal sealed partial class PreprocessorParser
         public char Open { get; } = open;
 
         public int Count { get; } = count;
+
+        /// <summary>In a heading line, pipes and equals signs do not separate arguments.</summary>
+        public bool InHeading { get; set; }
 
         public Accumulator Current => _parts[^1].Value;
 
