@@ -162,3 +162,27 @@ Performs the secondary, "tracer" attack of the [`BFG9000`](Classes/BFG9000.md). 
 - Controlla nell'output residui di `{{`, `[[`, `{|` e `'''` fuori dai blocchi di codice, HTML residuo, salti di livello nei titoli e link rotti.
 - Prova di reperibilità: `A_BFGSpray`, `DoomImp`, `Actor_flags` e `GetAspectRatio` si trovano cercando il solo nome del file, e un grep del nome su `index.md` restituisce la riga giusta.
 - Confronta a occhio pagine rappresentative: `A BFGSpray` (deve corrispondere all'esempio di riferimento), `Classes:DoomImp`, `Actor flags`, `CVARs:Configuration`, `ZScript virtual functions`.
+
+## Lavoro con i sub-agenti
+
+L'utente ha autorizzato i sub-agenti con modelli minori, usati come junior. L'agente principale progetta, integra e ricontrolla tutto.
+
+| Fase | Compito | Chi | Dipende da |
+|---|---|---|---|
+| 1 | Struttura della soluzione, tipi condivisi e interfacce tra i moduli | Agente principale | - |
+| 2 | Raccolta di frammenti reali dal dump per i test, uno per insidia | Junior, `haiku` | 1 |
+| 2 | Lettura XML in streaming, redirect, mappa titolo → percorso | Junior, `sonnet` | 1 |
+| 2 | Manifest, aggiornamento incrementale, scrittura dei file, indici | Junior, `sonnet` | 1 |
+| 2 | Parser del wikitext, espansione dei template, resa in Markdown | Agente principale | 1 |
+| 3 | Tabelle e infobox (`actor`, `wad`) | Junior, `sonnet` | parser |
+| 4 | Integrazione, dump completo, controlli della sezione "Verifica" | Agente principale | tutto |
+
+Regole:
+
+- I compiti della stessa fase partono in parallelo, ma solo dopo il commit della fase 1. Ogni junior modifica soltanto i file che gli sono assegnati: se deve cambiare un'interfaccia condivisa, si ferma e lo segnala.
+- Ogni incarico indica obiettivo, file assegnati, sezioni di questo documento da rispettare, test richiesti e criterio di completamento. Il junior non vede la conversazione.
+- I junior scrivono i test del proprio modulo, non fanno commit e non avviano altri agenti.
+- L'agente principale legge tutto il codice consegnato ed esegue di persona build e test: il resoconto del junior non basta. Le correzioni piccole le fa direttamente, quelle grandi le rimanda allo stesso junior.
+- Un commit locale per ogni fase completata, con build e test verdi. Nessun push senza richiesta dell'utente.
+
+Stato: nessuna fase iniziata. Aggiorna questa riga a ogni fase completata. La fase 1 parte solo quando l'utente dà il via.
