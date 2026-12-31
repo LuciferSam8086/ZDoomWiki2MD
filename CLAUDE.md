@@ -15,7 +15,7 @@ Dati misurati sul dump del 28/12/2026 (MediaWiki 1.43, export 0.11):
 
 ## Comandi
 
-Il codice non esiste ancora. Struttura prevista: `src/ZDoomWiki2MD/`, `tests/ZDoomWiki2MD.Tests/`, output in `output/`.
+Struttura: `src/ZDoomWiki2MD/`, `tests/ZDoomWiki2MD.Tests/`, output in `output/`.
 
 ```powershell
 dotnet build
@@ -185,4 +185,4 @@ Regole:
 - L'agente principale legge tutto il codice consegnato ed esegue di persona build e test: il resoconto del junior non basta. Le correzioni piccole le fa direttamente, quelle grandi le rimanda allo stesso junior.
 - Un commit locale per ogni fase completata, con build e test verdi. Nessun push senza richiesta dell'utente.
 
-Stato: nessuna fase iniziata. Aggiorna questa riga a ogni fase completata. La fase 1 parte solo quando l'utente dà il via.
+Stato: fase 1 completata. Aggiorna questa riga a ogni fase completata.
