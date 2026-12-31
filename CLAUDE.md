@@ -185,4 +185,4 @@ Regole:
 - L'agente principale legge tutto il codice consegnato ed esegue di persona build e test: il resoconto del junior non basta. Le correzioni piccole le fa direttamente, quelle grandi le rimanda allo stesso junior.
 - Un commit locale per ogni fase completata, con build e test verdi. Nessun push senza richiesta dell'utente.
 
-Stato: fasi 1, 2 e 3 completate. Aggiorna questa riga a ogni fase completata.
+Stato: tutte le fasi (1-4) completate. Aggiorna questa riga a ogni fase completata.
