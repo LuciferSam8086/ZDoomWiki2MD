@@ -1,0 +1,10 @@
+ class FloatingStimpack : {{Class|Health}}
+ {
+  Default
+  {
+   Tag "Floating Stimpack";
+   {{Property|Inventory.Amount}} 10; //Give the player 10 health on pickup
+   {{Property|Inventory.PickupMessage}} "$GOTSTIM"; //Give the player a notice they've picked up the Stimpack
+   +NOGRAVITY //Turn off gravity for this item
+  }
+ 

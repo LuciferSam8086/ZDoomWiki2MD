@@ -1,0 +1,34 @@
+{{actor|
+| type = Power
+| name = Ghost power
+| class = PowerGhost
+}}[[Classes]]: [[Classes:Inventory|Inventory]]&rarr;[[Classes:Powerup|Powerup]]&rarr;[[Classes:PowerInvisibility|PowerInvisibility]]&rarr;<u>PowerGhost</u><br>
+&ensp;&ensp; [[Hierarchical class list|(more)]]
+
+{{: Powerup definition}}
+
+'''PowerGhost''' is a subtype of {{class|PowerInvisibility}}. It works the same way, but it adds the {{flag|GHOST}} flag, which means projectiles with the {{flag|THRUGHOST}} flag will pass right through the powerup's owner. It also makes the owner and their weapon sprites translucent rather than fuzzy.
+
+== [[ZScript]] definition ==
+{{ZScriptDefinitionNote|actors/inventory/powerups.zs}}
+<syntaxhighlight lang="csharp">
+class PowerGhost : PowerInvisibility
+{
+	Default
+	{
+		+GHOST;
+		Powerup.Duration -60;
+		Powerup.Strength 60;
+		Powerup.Mode "None";
+	}
+}</syntaxhighlight>
+
+== [[DECORATE]] definition ==
+{{DecorateDefinitionNote}}
+ ACTOR <u>PowerGhost</u> : {{Class|PowerInvisibility}}
+ {
+   +{{Flag|GHOST}}
+   {{Property|Powerup.Duration}} -60
+   {{Property|Powerup.Strength}} 60
+   {{Property|Powerup.Mode}} "None"
+ }

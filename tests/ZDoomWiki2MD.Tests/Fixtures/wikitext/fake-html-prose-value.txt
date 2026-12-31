@@ -1,0 +1,6 @@
+The following flags are available:
+
+*''XScale'' <value>
+*''YScale'' <value>
+*''Offset'' <horz>, <vert>
+*''WorldPanning''

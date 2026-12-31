@@ -1,0 +1,8 @@
+{{Doomwiki|link=Doom_Builder_2|name=DB2}}
+
+{{Note|Doom Builder is outdated. It's recommended to use [[Ultimate Doom Builder]] for editing Doom maps, regardless of the target format.}}
+
+[[File:DoomBuilder2 PreviewDoom2MAP14.png|thumb|Doom Builder 2 (r1715) displaying a section of MAP14 from <i>Doom 2</i>]]
+'''Doom Builder''' is a Doom [[Editing tools|level editor]] with full support for ZDoom editing, including the "Game-in-Hexen" and "Game-in-UDMF" [[map format]]s. It is being developed by [[Pascal vd Heiden]] (alias CodeImp) and is [http://en.wikipedia.org/wiki/Free_software free software], licensed under the terms of the [http://en.wikipedia.org/wiki/GNU_GPL GNU General Public License]. Popular features include lots of customizability, prefabs, advanced drawing code, and a 3D mode that lets you browse and edit your levels in real time.
+
+See also the [[Doom Builder ACS configuration]].

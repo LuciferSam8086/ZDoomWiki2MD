@@ -1,0 +1,13 @@
+=====Vertex information=====
+{| {{prettytable}}
+|-
+|DWORD ||''OrgVerts''||Number of vertices used from the VERTEXES lump
+|-
+|DWORD ||''NewVerts''||Number of additional vertices that follow
+|-
+|colspan="3" bgcolor="#dddddd"|Repeat ''NewVerts'' times:
+|-
+|FIXED||''X''||X-Coordinate
+|-
+|FIXED||''Y''||Y-Coordinate
+|}

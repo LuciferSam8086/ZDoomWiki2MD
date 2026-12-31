@@ -1,0 +1,9 @@
+<syntaxhighlight lang="c">
+#library "myscript" // Name of the library
+#include "zcommon.acs"
+ 
+script "myscript_Player_Damage" ENTER // A unique name is less likely to conflict with other maps with scripts
+{
+    DamageThing(10); // Damage the player as soon as he spawns. How evil!
+}
+</syntaxhighlight>

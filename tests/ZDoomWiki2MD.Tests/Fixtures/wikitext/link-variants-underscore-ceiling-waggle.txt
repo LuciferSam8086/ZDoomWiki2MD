@@ -1,0 +1,17 @@
+“Waggles” the ceiling of the affected sectors in a sine wave. The ceiling starts moving upwards and downwards smoothly until it is in phase with the specified parameters. After the time the “waggle” dies down smoothly and the ceiling returns to its original height.
+
+Effective when used as part of a group, each with slightly different offsets. It can be used in conjuction with [[Floor_Waggle]].
+
+==Examples==
+
+ script 1 OPEN
+ { // at start...
+   // make ceiling of sector(s) tagged 333 slowly and slightly waggling
+   Ceiling_Waggle (333, 8, 16, 0, 0);
+   // make ceiling of sector(s) tagged 334 waggling vigorously
+   Ceiling_Waggle (334, 32, 256, 0, 0);
+ }
+
+== See also ==
+
+* [[Floor_Waggle]]

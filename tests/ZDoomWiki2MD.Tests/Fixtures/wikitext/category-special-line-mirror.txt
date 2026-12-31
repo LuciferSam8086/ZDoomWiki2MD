@@ -1,0 +1,18 @@
+{{DISPLAYTITLE:Line_Mirror}}
+{{Special|182|no parameters required|Renderer|use=line}}
+
+Turns the line into a mirror. 
+
+Note that for ZDoom, the line must have enough void space behind it to fit all of the reflected geometry.  Otherwise, areas behind the mirror will show up through the mirror as merged with the reflection. It is best to leave the same size of the current room with the mirror + 1 unit size in width, length and height, else HOMS (Hall of Mirrors) may appear. Mirrors done for GZDoom (OpenGL or Vulkan) no longer need a large void space behind the mirror, it can be as small as a sliver of 1/4 mu.
+
+==Examples==
+An example of a mirror can be found at {{plainlink|[http://www.zdoom.org/zdkb/mirror.zip here]}}.
+{{noexamples}}
+
+== Conversions from linedef types ==
+The following Doom map format types can be converted as Line_Mirror:
+{| {{prettytable}}
+!Type!!Conversion!!Trigger
+|-
+|{{icon|ZDoom}} 336:Line_Mirror || Line_Mirror () ||	
+|}

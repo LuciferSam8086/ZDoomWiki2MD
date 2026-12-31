@@ -1,0 +1,15 @@
+
+== Screenshots ==
+<gallery>
+Image:MagiSrcnMM.png|Here's a picture of the Magic Missiles. This is also the only one of these taken at 800x600. If you look closely at the bar, you can see some line of pixels where there aren't supposed to be on the bars and icons. This is due to the Aspect Ratio.
+Image:MagiSrcnMM2.png|The same game state, taken using the FREEZE console command, and idclip.
+Image:MagiSrcnBH.png|Like I said... BBQ!
+</gallery>
+<gallery>
+Image:MagiSrcnBH2.png|Another, but in this one I tried to stand still.
+Image:MagiSrcnDT.png|It's a little hard to see in the picture, but I am actually a couple feet off the ground flying directly at that Imp.
+Image:MagiSrcnMO.png|Unfortunately, all the enemies in the area were already dead, but this is Magic Overload, a Armageddon Spell
+</gallery>
+<gallery>
+Image:MagiSrcnNewHud.png|The new HUD in all it's glory. This picture also shows all the new pictures I have created for the new items. ( Sorry about the hands, I haven't fixed the alignment on them yet. )
+</gallery>

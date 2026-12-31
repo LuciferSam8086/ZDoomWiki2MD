@@ -1,0 +1,8 @@
+SNDINFO supports the following commands:
+
+('''Note:''' for many commands, using '''*''' as the sound name will mean that the command will apply to all sounds that do not specify otherwise.)
+
+*'''${{LE|alias}}''' aliasname soundname
+:Assigns a second logical name to an already existing sound. The existing sound can also be a random sound or another alias. Any change to the original sound in subsequent SNDINFO lumps is automatically transferred to the new sound.
+*'''${{LE|ambient}}''' <index> <logicalsound> [type] <mode> &lt;volume&gt;
+:Defines an [[ambient sound]] which is played when an [[Classes:AmbientSound|ambient sound thing]] (14065) is placed in a map. &lt;index&gt; specifies which thing or which parameter for the generic ambient sound thing has to be used. &lt;logicalsound&gt; specifies the sound to be played, &lt;volume&gt; the volume at which it is played.

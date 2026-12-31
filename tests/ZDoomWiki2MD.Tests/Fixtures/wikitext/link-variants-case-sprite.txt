@@ -1,0 +1,9 @@
+{{doomwiki}}In Doom, a '''sprite''' is a series of images that can be used to display an animation of an [[actor]]. [[ZDoom]] allows authors to easily add or change sprites with a [[PWAD]].
+
+== Sprite files ==
+=== Placement in the archive ===
+In a [[PK3]], sprites must be placed in the {{c|/sprites/}} folder. You can sort them into deeper subfolders (such as {{c|sprites/weapons/}}, {{c|sprites/items}}, etc.), but be wary that each sprite file still requires a unique name.
+
+In a [[WAD]] file, sprites must be placed between S_START and S_END markers. However, nowadays it's highly recommended to ''not'' use WADs for asset storage and reserve that format for maps. [[PK3]] is a much more preferable option for storing assets.
+
+Like all graphics, sprites can either be used directly, or through a [[TEXTURES]] definition. Using [[TEXTURES]], you can create composite sprites out of several images, and you can also store the sprite's offsets (described below) in the TEXTURES file, rather than in the image file itself. If you want to go this way, note the following:

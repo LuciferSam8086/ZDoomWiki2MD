@@ -1,0 +1,4 @@
+{{#if:{{{1|}}}||{{!}}-
+{{!}} {{c|APROP_{{Property|ActiveSound}}}} {{!}}{{!}} [[Data_types#String|string]] {{!}}{{!}} Sound played when the actor is walking around, as defined in [[SNDINFO]].}}
+|-
+| {{c|APROP_[[Accuracy]]}} || [[Data_types#Integer|integer]] || Accuracy of the actor.

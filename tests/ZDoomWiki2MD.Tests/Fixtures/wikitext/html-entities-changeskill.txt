@@ -1,0 +1,8 @@
+{{Special|179|skill|Miscellaneous}}
+
+Skill: The skill that the game will be changed to. The default skill levels are:
+* 0&nbsp;&mdash; Very Easy
+* 1&nbsp;&mdash; Easy
+* 2&nbsp;&mdash; Normal
+* 3&nbsp;&mdash; Hard
+* 4&nbsp;&mdash; Nightmare!

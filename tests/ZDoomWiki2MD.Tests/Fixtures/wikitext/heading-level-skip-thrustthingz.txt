@@ -1,0 +1,5 @@
+Thrusts the thing vertically, given the specified force. It can either apply the force to the thing's current vertical speed or it can set the thing's vertical speed to 0 before applying the force. Can easily be combined with [[ThrustThing]].
+
+==Examples==
+==== [[ZScript]] example ====
+ class FloatingStimpack : {{Class|Health}}

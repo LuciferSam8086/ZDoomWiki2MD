@@ -1,0 +1,9 @@
+ int InSector[8];
+ 
+ script 10 (void)
+ {
+      InSector<nowiki>[</nowiki>[[PlayerNumber]]()<nowiki>]</nowiki> = {{const|true}};
+ 
+      while (InSector<nowiki>[</nowiki>[[PlayerNumber]]()<nowiki>]</nowiki>) {
+           [[GiveInventory]]("{{Class|HealthBonus}}", 1);
+           [[ThingSound]](0, "special/regen", 127);

@@ -1,0 +1,17 @@
+<syntaxhighlight lang="csharp">
+decal MyDecal 4
+{
+    //The name of the graphic used by the decal:
+    pic SCORCH1
+    //The image will be shaded slightly green:
+    shade "00 10 00" 
+    //Scaled to 25% of the image's original size:
+    x-scale 0.25
+    y-scale 0.25
+    //Will be randomly flipped along the X, or Y or both axes:
+    randomflipx
+    randomflipy
+}
+//Attaches this decal to the FrostMissile projectile class:
+generator FrostMissile MyDecal
+</syntaxhighlight>

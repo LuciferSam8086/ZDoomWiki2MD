@@ -1,0 +1,14 @@
+<onlyinclude>{| width="100%" class="wikitable"
+{{#if:{{{1|}}}||{{!}}-
+{{!}} {{c|APROP_{{Property|ActiveSound}}}} {{!}}{{!}} [[Data_types#String|string]] {{!}}{{!}} Sound played when the actor is walking around, as defined in [[SNDINFO]].}}
+|-
+| {{c|APROP_[[Accuracy]]}} || [[Data_types#Integer|integer]] || Accuracy of the actor.
+|-
+| {{c|APROP_{{Property|Alpha}}}} || [[Data_types#Fixed_point|fixed point]] || Alpha of the actor. Range is [0.0, 1.0] 
+|-
+| {{c|APROP_{{flag|AMBUSH|Ambush}}}} || [[Data_types#Boolean|bool]] || Whether the actor's {{flag|AMBUSH}} flag is set or not.
+{{#if:{{{1|}}}||{{!}}-
+{{!}} {{c|APROP_{{Property|AttackSound}}}} {{!}}{{!}} [[Data_types#String|string]] {{!}}{{!}} Sound played when the actor attacks, as defined in [[SNDINFO]].}}
+|-
+| {{c|APROP_{{property|Player.AttackZOffset|AttackZOffset}}}} || [[Data_types#Fixed_point|fixed point]] || The attack z offset of the player.
+|-

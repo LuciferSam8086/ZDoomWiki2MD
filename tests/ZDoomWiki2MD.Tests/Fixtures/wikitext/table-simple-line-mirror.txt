@@ -1,0 +1,5 @@
+{| {{prettytable}}
+!Type!!Conversion!!Trigger
+|-
+|{{icon|ZDoom}} 336:Line_Mirror || Line_Mirror () ||	
+|}

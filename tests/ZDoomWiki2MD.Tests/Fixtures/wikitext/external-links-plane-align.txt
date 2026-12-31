@@ -1,0 +1,5 @@
+Aligns the plane of the floor and/or ceiling depending on the values ''floor'' and ''ceiling''. For a more extensive look, check out [[slopes]].
+
+==Examples==
+An example WAD can be found {{plainlink|[http://zdoom.org/files/examples/slopes2.zip here]}}.
+{{noexamples}}

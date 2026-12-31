@@ -18,3 +18,6 @@ TestResults/
 
 # Stato locale di Kilo
 /.kilo/
+
+# Worktree dei sub-agenti
+/.claude/worktrees/

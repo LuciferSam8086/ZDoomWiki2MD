@@ -1,0 +1,14 @@
+Like all graphics, sprites can either be used directly, or through a [[TEXTURES]] definition. Using [[TEXTURES]], you can create composite sprites out of several images, and you can also store the sprite's offsets (described below) in the TEXTURES file, rather than in the image file itself. If you want to go this way, note the following:
+# Sprites that are meant to be used through TEXTURES only will need to be placed under {{c|/patches/}}.
+# The name of the TEXTURE's ''definition'' must adhere to the naming rules (described below). For example, <code>sprite SPRTA0, 128, 128</code> is a valid definition.
+# It is recommended that the name of the actual ''file'' is different from the name of its TEXTURES definition. For example:
+
+Path to file: ''{{c|/patches/weapon/pSWRDA0.png}}''
+
+TEXTURES definition:
+<syntaxhighlight lang="cs">
+Sprite SWRDA0, 128, 64
+{
+  Offset 21, 64
+  Patch "pSWRDA0", 0, 0
+}</syntaxhighlight>

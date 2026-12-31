@@ -1,0 +1,13 @@
+ // This is a comment
+ /* This too */
+ int AvailableToAllScripts = 101;
+ int ICanMakeArrays[3] = {3,6,9};
+ 
+ Script 1 {{SType|Open}} 
+ {
+     int ScriptVariable = 0;
+     while(AvailableToAllScripts == 101)
+     {
+         ScriptVariable++;
+         [[Delay]](1);
+     }

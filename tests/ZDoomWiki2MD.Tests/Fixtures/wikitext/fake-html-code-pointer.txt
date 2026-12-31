@@ -1,0 +1,5 @@
+(See [[Anonymous functions]])
+
+Having a [[Actor pointers|pointer]] to an actor also allows modifying their flags with <code><pointer>.bFLAGNAME = <true/false></code>.
+
+There are several flags, however, that cannot be modified directly. For example, changing {{flag|NOSECTOR}} and {{flag|NOBLOCKMAP}} requires calling {{function|A_ChangeLinkFlags}}. Details like this are provided on this page.

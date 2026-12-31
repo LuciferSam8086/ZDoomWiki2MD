@@ -1,0 +1,11 @@
+<syntaxhighlight lang="csharp">
+class PowerGhost : PowerInvisibility
+{
+	Default
+	{
+		+GHOST;
+		Powerup.Duration -60;
+		Powerup.Strength 60;
+		Powerup.Mode "None";
+	}
+}</syntaxhighlight>

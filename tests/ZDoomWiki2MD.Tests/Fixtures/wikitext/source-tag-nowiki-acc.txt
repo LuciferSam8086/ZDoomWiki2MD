@@ -1,0 +1,10 @@
+'''ACC''' is an [[ACS]] script compiler for use with [[ZDoom]] and [[Hexen]]. The latest version is 1.60.
+[http://www.zdoom.org/download.html Download ACC]
+
+The command-line is simple; first you make your script file in notepad or another text editor. Then save it somewhere (preferably in the acc folder). For Windows users you should make a shortcut to command.com or cmd.exe (for WinNT or later) and set the "Start In: " to nothing. Then open the prompt and type:
+ acc.exe <nowiki><source file></nowiki>.acs <output file>.o
+The output file can then be imported as a [[BEHAVIOR]] lump or a [[library]], as appropriate.
+
+ACC supports four command line parameters:
+;-i <path>:Specify a directory for where to find the #include files if they are not found in the working directory.
+;-d: Output debugging information.

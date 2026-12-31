@@ -1,0 +1,8 @@
+;Type 0
+:The monster will waken and attack the target. If distracted it will also attack the player. Assuming it wins and is not distracted, it will return to being a normal monster afterwards.
+
+;Type 1
+:The monster will attack the target upon sight. If distracted, it will also attack the player. Assuming it wins and is not distracted, it will return to sleep afterwards and ignore the player unless it is harmed.
+
+;Type 2
+:The monster will waken and attack the target. If distracted, it will also attack the player. Assuming it wins and is not distracted, it will return to sleep afterwards and ignore the player unless it is harmed.

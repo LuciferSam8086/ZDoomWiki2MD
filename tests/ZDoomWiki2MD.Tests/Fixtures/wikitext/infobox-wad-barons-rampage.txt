@@ -1,0 +1,8 @@
+[[Image:br1.png|right|245px|thumb|The Double Yellow Fireball, the 0 where the ammo is located will be fixed by release]]
+'''This will require the [[ZDoom Community Build]]'''
+
+{{wad
+| name = Baron's Rampage
+| author = Nemesis512
+| status = Abandoned
+}}

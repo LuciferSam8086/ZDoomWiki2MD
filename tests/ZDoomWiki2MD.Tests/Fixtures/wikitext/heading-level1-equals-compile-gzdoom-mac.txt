@@ -1,0 +1,8 @@
+= Compiling UZDoom on Mac OS X =
+{{TOCright}}
+
+For UZDoom compilation instructions, please refer to https://github.com/UZDoom/UZDoom/wiki/Compilation
+
+= Compiling GZDoom on Mac OS X =
+
+This guide is for the compilation of ''GZDoom 3.7.0'' and above (including the git dev builds).  

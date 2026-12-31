@@ -69,7 +69,8 @@ public sealed record EmitContext(
 
 /// <param name="Path">Output path of the destination.</param>
 /// <param name="Fragment">Markdown fragment without <c>#</c>, or null.</param>
-public sealed record ResolvedLink(string Path, string? Fragment)
+/// <param name="IsCode">The destination documents an identifier, so its name is shown as inline code.</param>
+public sealed record ResolvedLink(string Path, string? Fragment, bool IsCode = false)
 {
     public override string ToString() => Fragment is null ? Path : Path + "#" + Fragment;
 }

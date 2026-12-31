@@ -1,0 +1,13 @@
+<noinclude>'''KZDoom''' is a series of single-player ZDoom levels made by Kurt Kesler.</noinclude><includeonly>
+{| {{navbar}} align="right"
+![[KZDoom]] series
+|-
+|<div style="font-size: smaller"></includeonly>
+* [[KZDoom1]]
+* [[KZDoom2]]
+* [[KZDoom3]]
+* [[KZDoom4]]
+* [[KZDoom5]]
+* [[KZDoom6]]
+* [[KZDoom7]]<includeonly></div style="font-size: smaller">
+|}</includeonly><noinclude>[[Category:WADs created for ZDoom]]</noinclude>

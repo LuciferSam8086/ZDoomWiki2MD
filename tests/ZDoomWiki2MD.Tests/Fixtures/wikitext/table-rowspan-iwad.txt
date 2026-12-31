@@ -1,0 +1,9 @@
+{| {{prettytable}}
+!Game!!Name!!File name!!File aliases!!Notes and download links
+|-
+|rowspan="6" valign="top"|[[File:MiniDoomLogoIcon.png|link=]]
+| Doom (Registered) || {{c|{{dwicon|nolink=|DOOM.WAD|doom.wad}}}} || ||rowspan="4"| {{goglink|game/doom_doom_ii|Buy on GOG.com}} &mdash; {{steamlink|app/2280/|Buy on Steam}} &mdash; Includes Ultimate Doom, Doom II, and Final Doom
+|-
+| The Ultimate Doom || {{c|{{dwicon|nolink=|DOOM.WAD|doom.wad}}}} || {{c|doomu.wad}}
+|-
+| Doom "Unity Edition" || {{c|{{dwicon|nolink=|DOOM.WAD|doom.wad}}}} || {{c|doomunity.wad}}

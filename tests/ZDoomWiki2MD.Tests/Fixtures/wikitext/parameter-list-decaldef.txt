@@ -1,0 +1,10 @@
+*{{c|pic <graphics name>}}
+:This is the graphic ZDoom will paste on the wall.
+*{{c|shade "rr gg bb"}}
+:This allows you to recolor the picture using specific RGB values. The value is specified as a string containing 3 hexadecimal values.
+*{{c|x-scale &lt;scale&gt;}}
+:This scales the graphic on the x axis. 1.00 is default.
+*{{c|y-scale &lt;scale&gt;}}
+:This scales the graphic on the y axis. 1.00 is default.
+*{{c|flipx}}
+:This tells ZDoom to flip the graphic on the x axis when drawing it.

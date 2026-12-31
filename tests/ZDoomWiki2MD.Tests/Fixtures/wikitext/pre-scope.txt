@@ -1,0 +1,11 @@
+<pre>
+//scripts for E1M1 of imaginary pwad
+#include "zcommon.acs"
+
+world int 1:gotkey; //world scope
+global int 2:dooropen; //global scope
+int counter = 0; //map scope
+
+script 1 (void)
+{
+   int q = 0; //script scope
