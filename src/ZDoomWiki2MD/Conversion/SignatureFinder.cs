@@ -99,6 +99,9 @@ internal static partial class SignatureFinder
             : "";
     }
 
+    /// <summary>A complete prototype with a return type, as in the method lists of classes and structs.</summary>
+    public static bool IsPrototype(string text) => PrototypeRegex().IsMatch(Collapse(text));
+
     /// <summary>The paragraph is a function prototype and nothing else.</summary>
     /// <param name="name">Expected function name, or null for any.</param>
     private static bool IsSignature(string text, string? name)
@@ -152,6 +155,9 @@ internal static partial class SignatureFinder
     }
 
     internal static string Collapse(string text) => SpacesRegex().Replace(text, " ").Trim();
+
+    [GeneratedRegex(@"^(?:[A-Za-z_][\w<>\[\].]*,?\s+)+[A-Za-z_]\w*\s?\((?:[^()]|\([^()]*\))*\)(?:\s*const)?;?$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex PrototypeRegex();
 
     [GeneratedRegex(@"\s+\([^()]*\)$", RegexOptions.CultureInvariant)]
     private static partial Regex QualifierRegex();

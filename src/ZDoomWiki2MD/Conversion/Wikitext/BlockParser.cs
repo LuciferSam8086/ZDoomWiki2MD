@@ -351,7 +351,14 @@ internal sealed partial class BlockParser(PageState state)
     private List<Block> Contents(string text)
     {
         var blocks = new List<Block>();
-        AddParagraph(blocks, _inlines.Parse(text));
+        IReadOnlyList<Inline> content = _inlines.Parse(text);
+
+        // "void '''[[Clear]]'''(int left)" as a whole is code: split around its link it could not be searched for.
+        Inline[] all = [.. InlineText.Descendants(content)];
+        bool isPrototype = all.Any(i => i is StrongInline or LinkInline)
+            && !all.Any(i => i is LineBreakInline or CodeBlockInline or AnchorInline)
+            && SignatureFinder.IsPrototype(InlineText.Plain(content));
+        AddParagraph(blocks, isPrototype ? [new CodeInline(content)] : content);
         return blocks;
     }
 
@@ -373,7 +380,7 @@ internal sealed partial class BlockParser(PageState state)
     [GeneratedRegex(@"^(?<prefix>[*#:;]+)(?<text>.*)$", RegexOptions.CultureInvariant)]
     private static partial Regex ListLineRegex();
 
-    [GeneratedRegex(@"^(?<term>[^\[\]<>]+?)\s:\s(?<text>.+)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:(?<term>[^\[\]<>]+?)\s:\s|(?<term>\w+):(?!//)(?=\S))(?<text>.+)$", RegexOptions.CultureInvariant)]
     private static partial Regex TermRegex();
 
     [GeneratedRegex(@"^\s*[""'\[A-Z][^;{}=]*(?:\s+[^\s;{}=]+){9,}[.!?]\s*$", RegexOptions.CultureInvariant)]

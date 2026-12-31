@@ -76,6 +76,12 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
                 continue;
             }
 
+            // "''tid'': meaning" is a parameter also where the signature uses another name.
+            if (result.Length == 0)
+            {
+                text = TermRegex().Replace(text, "`$2`");
+            }
+
             if (result.Length > 0)
             {
                 result.Append(!afterText || block is not ParagraphBlock ? "\n" : result[^1] is '.' or ':' or ',' or ';' or '!' or '?' ? " " : "; ");
@@ -200,6 +206,12 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
     {
         string text = InlineText.Plain(code.Content);
         LinkInline[] targets = [.. InlineText.Descendants(code.Content).OfType<LinkInline>()];
+        if (targets.Length > 1)
+        {
+            // Of a prototype with linked types, the function is the useful destination.
+            targets = [.. targets.Where(link => text.Contains(InlineText.Plain(link.Content) + "(", StringComparison.Ordinal)).Take(1)];
+        }
+
         if (targets is [var only])
         {
             // A link cannot be a part of a code span, so it covers all of it.
@@ -362,6 +374,9 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
 
     [GeneratedRegex(@"^(?:#{1,6}(?=\s)|\+(?=\s)|\d+[.)](?=\s)|>|={3,}|-{3,}|\|)", RegexOptions.CultureInvariant)]
     private static partial Regex LineStartRegex();
+
+    [GeneratedRegex(@"^(\*{1,2})([a-z]\w*)\1(?=\s*:)", RegexOptions.CultureInvariant)]
+    private static partial Regex TermRegex();
 
     [GeneratedRegex(@"^(`[^`]+`|\[`[^`]+`\]\([^()\s]*\))\s*(?:—|–|--?|:)\s+(?=\S)", RegexOptions.CultureInvariant)]
     private static partial Regex TermDashRegex();

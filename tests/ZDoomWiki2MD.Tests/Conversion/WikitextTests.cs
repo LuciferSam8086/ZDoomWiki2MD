@@ -142,6 +142,16 @@ public class WikitextTests
         Assert.StartsWith("- Type 0: The monster will waken and attack the target. If", Wiki.Body(Wiki.Fixture("definition-list-thing-hate")));
 
     [Fact]
+    public void MethodListsAreSearchableCode() =>
+        Assert.Equal(
+            "- [`void Clear(int left, Color c = (1, 2))`](Clear.md)\n- `tid`: The id.\n- ListMenu: A list. **Note** (see x) here.",
+            new Wiki()
+                .Page("Test page", "* void '''[[Clear]]'''(int left, [[Color]] c = (1, 2))\n* ''tid'': The id.\n;ListMenu:A list. '''Note''' (see x) here.")
+                .Page("Clear", "x")
+                .Page("Color", "x")
+                .Body());
+
+    [Fact]
     public void HeadingLevelsHaveNoGapsAndEmptySectionsDisappear()
     {
         Assert.Equal(
