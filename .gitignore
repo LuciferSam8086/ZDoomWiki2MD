@@ -1,0 +1,20 @@
+# Dump della wiki (centinaia di MB) e file generati
+/zdoom_wiki/
+/output/
+
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+
+# IDE
+.vs/
+.idea/
+
+# Claude Code, impostazioni personali
+.claude/settings.local.json
+
+# Stato locale di Kilo
+/.kilo/
