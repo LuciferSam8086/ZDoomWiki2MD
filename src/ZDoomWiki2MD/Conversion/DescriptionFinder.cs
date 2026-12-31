@@ -41,9 +41,17 @@ internal static partial class DescriptionFinder
         }
 
         string sentence = end.Success ? text[..(end.Index + end.Length)] : text;
-        if (sentence.Count(c => c == ' ') < 3)
+
+        // "A quest item." alone says too little: goes on with the next sentence.
+        while (sentence.Count(c => c == ' ') < 3)
         {
-            return null;
+            end = end.NextMatch();
+            if (!end.Success)
+            {
+                return null;
+            }
+
+            sentence = text[..(end.Index + end.Length)];
         }
 
         if (sentence.Length > MaxLength)

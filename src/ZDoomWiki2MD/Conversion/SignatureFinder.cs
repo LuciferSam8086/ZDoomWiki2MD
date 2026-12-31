@@ -11,7 +11,8 @@ internal static partial class SignatureFinder
 
     public static Result Find(string title, IReadOnlyList<Block> blocks, IReadOnlyCollection<string> categories)
     {
-        string name = title[(title.IndexOf(':') + 1)..].Trim().Replace(' ', '_');
+        // "SetCVar (ACS)" documents SetCVar.
+        string name = QualifierRegex().Replace(title[(title.IndexOf(':') + 1)..], "").Trim().Replace(' ', '_');
         int leadEnd = 0;
         while (leadEnd < blocks.Count && blocks[leadEnd] is not HeadingBlock)
         {
@@ -31,7 +32,7 @@ internal static partial class SignatureFinder
             if (text.Equals(name, StringComparison.OrdinalIgnoreCase)
                 && i + 1 < leadEnd
                 && blocks[i + 1] is ParagraphBlock next
-                && Collapse(InlineText.Plain(next.Content)).Equals("(no parameters)", StringComparison.OrdinalIgnoreCase))
+                && NoParametersRegex().Match(Collapse(InlineText.Plain(next.Content))) is { Success: true } none && none.Length == Collapse(InlineText.Plain(next.Content)).Length)
             {
                 lines.Add(text + "()");
                 used.Add(i);
@@ -63,7 +64,7 @@ internal static partial class SignatureFinder
         }
 
         string code = string.Join('\n', lines);
-        var parameters = new HashSet<string>(StringComparer.Ordinal);
+        var parameters = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string line in lines)
         {
             string list = line[(line.IndexOf('(') + 1)..];
@@ -115,11 +116,17 @@ internal static partial class SignatureFinder
             depth += text[i] is '(' or '[' ? 1 : text[i] is ')' or ']' ? -1 : 0;
             if (depth == 0)
             {
-                return text[(i + 1)..].Trim() is "" or ";" or "const" or "const;";
+                if (text[(i + 1)..].Trim() is "" or ";" or "const" or "const;")
+                {
+                    return true;
+                }
+
+                break;
             }
         }
 
-        return false;
+        // Nested optional parameters are often written with one bracket too many or too few.
+        return name is not null && UnbalancedEndRegex().IsMatch(text) && !text.Contains(". ", StringComparison.Ordinal);
     }
 
     private static LinkInline? FindOwner(ParagraphBlock paragraph)
@@ -146,13 +153,19 @@ internal static partial class SignatureFinder
 
     internal static string Collapse(string text) => SpacesRegex().Replace(text, " ").Trim();
 
+    [GeneratedRegex(@"\s+\([^()]*\)$", RegexOptions.CultureInvariant)]
+    private static partial Regex QualifierRegex();
+
+    [GeneratedRegex(@"[)\]]\s*;?$", RegexOptions.CultureInvariant)]
+    private static partial Regex UnbalancedEndRegex();
+
     [GeneratedRegex(@"[\s\u00A0]+", RegexOptions.CultureInvariant)]
     private static partial Regex SpacesRegex();
 
     [GeneratedRegex(@"^(?:\d+:|(?:[A-Za-z_][\w<>\[\].]*(?:\s*,)?\s+)*(?:[A-Za-z_]\w*\.)?)(?<name>[A-Za-z_]\w*)\s*(?<list>\[?\s*\(.*)$", RegexOptions.CultureInvariant)]
     private static partial Regex SignatureRegex();
 
-    [GeneratedRegex(@"\s*\(\s*no parameters\s*\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s*\(\s*no parameters?\s*\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NoParametersRegex();
 
     [GeneratedRegex(@"\b([A-Za-z_]\w*)\s*(?==|,|\)|\[|\]|$)", RegexOptions.CultureInvariant)]

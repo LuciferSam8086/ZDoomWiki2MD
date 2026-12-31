@@ -75,12 +75,14 @@ internal static class Outline
             anchors.Add(new PageAnchor(unique, fragment));
         }
 
+        string section = "";
         foreach (Block block in blocks)
         {
             if (block is HeadingBlock heading)
             {
                 string text = SignatureFinder.Collapse(InlineText.Plain(heading.Content));
                 string slug = slugger.Next(text);
+                section = slug;
                 Add(text, slug);
                 foreach (AnchorInline anchor in InlineText.Descendants(heading.Content).OfType<AnchorInline>())
                 {
@@ -92,11 +94,15 @@ internal static class Outline
             }
             else
             {
-                foreach (AnchorInline anchor in BlockTree.Inlines([block]).OfType<AnchorInline>())
+                Inline[] inlines = [.. BlockTree.Inlines([block])];
+                string text = string.Concat(inlines.OfType<TextInline>().Select(inline => inline.Text));
+                foreach (AnchorInline anchor in inlines.OfType<AnchorInline>())
                 {
-                    if (!names.Contains(AnchorName.Normalize(anchor.Id)))
+                    // An id that is not visible cannot be searched for: its section is a better destination.
+                    string fragment = text.Contains(anchor.Id.Trim(), StringComparison.Ordinal) ? anchor.Id.Trim().Replace(' ', '_') : section;
+                    if (fragment.Length > 0 && !names.Contains(AnchorName.Normalize(anchor.Id)))
                     {
-                        Add(anchor.Id, anchor.Id.Trim().Replace(' ', '_'));
+                        Add(anchor.Id, fragment);
                     }
                 }
             }

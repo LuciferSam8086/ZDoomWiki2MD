@@ -164,11 +164,21 @@ internal sealed partial class BlockParser(PageState state)
             current.Clear();
         }
 
-        foreach (Inline inline in LiftBreaks(content))
+        Inline[] pieces = [.. LiftBreaks(content)];
+        for (int i = 0; i < pieces.Length; i++)
         {
+            Inline inline = pieces[i];
             switch (inline)
             {
+                case LineBreakInline when IsWrap(InlineText.Plain(current), InlineText.Plain(pieces.Skip(i + 1).TakeWhile(p => p is not LineBreakInline))):
+                    current.Add(new TextInline(" "));
+                    break;
                 case LineBreakInline:
+                    End();
+                    break;
+                case ImageInline { Caption.Count: > 0 }:
+                    End();
+                    current.Add(inline);
                     End();
                     break;
                 case CodeBlockInline code:
@@ -182,6 +192,17 @@ internal sealed partial class BlockParser(PageState state)
         }
 
         End();
+    }
+
+    /// <summary>The break only wraps a sentence to fit the page.</summary>
+    private static bool IsWrap(string before, string after)
+    {
+        string left = before.TrimEnd();
+        string right = after.TrimStart();
+        return left.Length > 0 && right.Length > 0
+            && (char.IsLetter(left[^1]) || left[^1] == ',')
+            && char.IsLower(right[0])
+            && left.Count(c => c == ' ') >= 2;
     }
 
     /// <summary>Splits emphasis that spans a line break, so that breaks are only at the top level.</summary>
@@ -246,6 +267,13 @@ internal sealed partial class BlockParser(PageState state)
 
         // A wrapped highlighted block is not indented code.
         if (end == start + 1 && MarkerOnlyRegex().IsMatch(lines[start]))
+        {
+            AddParagraph(blocks, _inlines.Parse(lines[start].Trim()));
+            return end;
+        }
+
+        // A sentence typed after a stray space.
+        if (end == start + 1 && ProseRegex().IsMatch(lines[start]))
         {
             AddParagraph(blocks, _inlines.Parse(lines[start].Trim()));
             return end;
@@ -347,6 +375,9 @@ internal sealed partial class BlockParser(PageState state)
 
     [GeneratedRegex(@"^(?<term>[^\[\]<>]+?)\s:\s(?<text>.+)$", RegexOptions.CultureInvariant)]
     private static partial Regex TermRegex();
+
+    [GeneratedRegex(@"^\s*[""'\[A-Z][^;{}=]*(?:\s+[^\s;{}=]+){9,}[.!?]\s*$", RegexOptions.CultureInvariant)]
+    private static partial Regex ProseRegex();
 
     [GeneratedRegex(@"^\s*\uE000\d+\uE001\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex MarkerOnlyRegex();

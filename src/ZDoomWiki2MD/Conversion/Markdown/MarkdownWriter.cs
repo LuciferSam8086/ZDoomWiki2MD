@@ -95,7 +95,22 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
         var result = new StringBuilder();
         foreach (Inline inline in MergeCode(content))
         {
-            result.Append(Inline(inline));
+            string text = Inline(inline);
+
+            // Two adjacent pieces must not form a link by chance.
+            if (text.StartsWith('(') && inline is not TextInline { Text: "" } && result.Length > 0 && result[^1] == ']')
+            {
+                result.Insert(result.Length - 1, '\\');
+            }
+
+            // Adjacent code spans would merge their marks.
+            if (result.Length > 1 && result[^1] == '`' && result[^2] != '`' && text.Length > 1 && text[0] == '`' && text[1] != '`')
+            {
+                result.Length--;
+                text = text[1..];
+            }
+
+            result.Append(text);
         }
 
         return SpacesRegex().Replace(result.ToString(), " ").Trim();
@@ -158,6 +173,11 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
         string after = char.IsWhiteSpace(plain[^1]) ? " " : "";
         bool hasLink = InlineText.Descendants(content).Any(i => i is LinkInline or ExternalLinkInline);
         bool hasCode = InlineText.Descendants(content).Any(i => i is CodeInline);
+        if (!hasLink && trimmed.EndsWith(':') && IsIdentifier(trimmed[..^1]))
+        {
+            return before + CodeSpan(trimmed[..^1]) + ":" + after;
+        }
+
         if (!hasLink && ((hasCode && !trimmed.Contains(' ')) || IsIdentifier(trimmed)))
         {
             return before + CodeSpan(trimmed) + after;
@@ -303,7 +323,7 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
                 '`' => true,
                 '\\' => char.IsAsciiLetterOrDigit(next) is false && next is not ' ',
                 '*' => !(char.IsWhiteSpace(previous) && char.IsWhiteSpace(next)),
-                '<' => char.IsAsciiLetter(next) || next is '/' or '!' or '?',
+                '<' => char.IsAsciiLetter(next) || next is '/' or '!' or '?' || i + 1 == text.Length,
                 '&' => EntityRegex().IsMatch(text, i),
                 ']' => next == '(',
                 '~' => next == '~',
@@ -340,7 +360,7 @@ internal sealed partial class MarkdownWriter(string path, ILinkResolver links, I
     [GeneratedRegex(@"^[$+-]?[A-Za-z_][\w.]*(?:\(\))?$", RegexOptions.CultureInvariant)]
     private static partial Regex NameRegex();
 
-    [GeneratedRegex(@"^(?:#{1,6}(?=\s)|[-+](?=\s)|\d+[.)](?=\s)|>|={3,}|-{3,}|\|)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:#{1,6}(?=\s)|\+(?=\s)|\d+[.)](?=\s)|>|={3,}|-{3,}|\|)", RegexOptions.CultureInvariant)]
     private static partial Regex LineStartRegex();
 
     [GeneratedRegex(@"^(`[^`]+`|\[`[^`]+`\]\([^()\s]*\))\s*(?:—|–|--?|:)\s+(?=\S)", RegexOptions.CultureInvariant)]

@@ -23,7 +23,7 @@ internal sealed partial class InlineParser(PageState state)
     private static readonly HashSet<string> s_transparentTags = new(StringComparer.OrdinalIgnoreCase)
     {
         "u", "font", "span", "small", "big", "sub", "div", "center", "p", "ul", "ol", "dl", "dd", "dt", "ins",
-        "tr", "td", "th", "table", "tbody", "abbr", "q", "wbr", "strong_", "hr", "section", "ref", "references", "a",
+        "tr", "td", "th", "table", "tbody", "abbr", "q", "wbr", "hr", "section", "ref", "references",
         "noinclude", "includeonly", "onlyinclude", "li", "nowiki", "caption", "blockquote",
     };
 
@@ -199,7 +199,7 @@ internal sealed partial class InlineParser(PageState state)
 
             // An unmatched pair is an empty ZScript name, as in SetState('').
             bool hasLater = text.IndexOf("''", end, StringComparison.Ordinal) >= 0;
-            if (!hasLater && !strongOpen && !emphasisOpen)
+            if (count == 2 && !hasLater && !strongOpen && !emphasisOpen)
             {
                 return false;
             }
@@ -360,10 +360,27 @@ internal sealed partial class InlineParser(PageState state)
                 return false;
             }
 
+            // The text can contain brackets, for example of an image.
+            int start = _index + match.Length;
+            int end = start;
+            for (int depth = 1; ; end++)
+            {
+                if (end == text.Length || text[end] == '\n')
+                {
+                    return false;
+                }
+
+                depth += text[end] == '[' ? 1 : text[end] == ']' ? -1 : 0;
+                if (depth == 0)
+                {
+                    break;
+                }
+            }
+
             string url = match.Groups["url"].Value;
             string scheme = url.StartsWith("//", StringComparison.Ordinal) ? "https:" : "";
-            Add(new ExternalLinkInline(scheme + WebUtility.HtmlDecode(url), parser.Parse(match.Groups["text"].Value.Trim())));
-            return Skip(match.Length);
+            Add(new ExternalLinkInline(scheme + WebUtility.HtmlDecode(url), parser.Parse(text[start..end].Trim())));
+            return Skip(end + 1 - _index);
         }
 
         private bool ReadInternalLink()
@@ -377,7 +394,7 @@ internal sealed partial class InlineParser(PageState state)
             int next = end + 2;
             List<string> parts = SplitPipes(content);
             string target = parts[0].Trim();
-            if (target.Length == 0 || target.AsSpan().IndexOfAny("[]{}<>\n\uE000") >= 0)
+            if (target.Length == 0 || target.Split('#')[0].AsSpan().IndexOfAny("[]{}<>\n\uE000") >= 0)
             {
                 return false;
             }
@@ -512,7 +529,7 @@ internal sealed partial class InlineParser(PageState state)
     [GeneratedRegex(@"\G(?:https?|ftp)://[^\s<>\[\]""|\uE000-\uE003]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UrlRegex();
 
-    [GeneratedRegex(@"\G\[(?<url>(?:(?:https?|ftp|irc)://|//|mailto:)[^\s\]<>""]+)(?<text>[^\]\n]*(?:\[[^\]\n]*\][^\]\n]*)*)\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\G\[(?<url>(?:(?:https?|ftp|irc)://|//|mailto:)[^\s\]<>""]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExternalLinkRegex();
 
     [GeneratedRegex(@"^\s*(?:thumb(?:nail)?|frame(?:d|less)?|border|left|right|center|none|middle|top|bottom|baseline|text-top|text-bottom|sub|super|upright.*|\d*\s*(?:x\s*\d+)?\s*px|(?:link|alt|class|page|lang|thumb)\s*=.*|)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
