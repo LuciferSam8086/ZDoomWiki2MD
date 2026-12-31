@@ -11,7 +11,8 @@ try
 {
     var clock = Stopwatch.StartNew();
     using var stream = new FileStream(dump, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
-    ConversionResult result = ConversionPipeline.Run(stream, output);
+    var progress = new ConsoleProgress(Console.Error, !Console.IsErrorRedirected);
+    ConversionResult result = ConversionPipeline.Run(stream, output, progress: progress);
 
     foreach ((string name, string page) in result.UnknownTemplates.OrderBy(pair => pair.Key, StringComparer.Ordinal))
     {

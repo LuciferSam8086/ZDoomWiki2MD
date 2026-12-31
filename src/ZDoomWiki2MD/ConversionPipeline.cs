@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using ZDoomWiki2MD.Conversion;
 using ZDoomWiki2MD.Dump;
@@ -17,9 +18,18 @@ public sealed record ConversionResult(
 /// <summary>Converts a dump into the output folder, redoing only what changed since the previous run.</summary>
 public static class ConversionPipeline
 {
-    public static ConversionResult Run(Stream dump, string outputFolder, int converterVersion = ConverterVersion.Current)
+    /// <param name="progress">Optional progress output. Null prints nothing.</param>
+    public static ConversionResult Run(
+        Stream dump, string outputFolder, int converterVersion = ConverterVersion.Current, ConsoleProgress? progress = null)
     {
-        var titles = new TitleIndex(DumpReader.Read(dump));
+        TitleIndex titles;
+        using (ConsoleProgress.Phase? reading = dump.CanSeek ? progress?.StartPhase("Reading", dump.Length) : null)
+        {
+            Stream source = reading is null ? dump : new PhaseReportingStream(dump, reading);
+            titles = new TitleIndex(DumpReader.Read(source));
+            reading?.Complete();
+        }
+
         List<WikiPage> pages = [.. titles.Pages.Where(page => page.IsExported)];
         if (pages.Count == 0)
         {
@@ -38,21 +48,28 @@ public static class ConversionPipeline
         // 1. Facts: from the manifest if the page and everything it includes are unchanged.
         var analyses = new ConcurrentDictionary<int, PageAnalysis>();
         var facts = new ConcurrentDictionary<int, PageFacts>();
-        Parallel.ForEach(pages, page =>
+        using (ConsoleProgress.Phase? analyzing = progress?.StartPhase("Analyzing", pages.Count))
         {
-            if (known.TryGetValue(page.Id, out ManifestPage? old)
-                && old.Revision == page.RevisionId
-                && old.Title == page.Title
-                && old.SourceFingerprint == fingerprints.ComputeSource(old.Facts.Inclusions, titles))
+            Parallel.ForEach(pages, page =>
             {
-                facts[page.Id] = old.Facts;
-                return;
-            }
+                long started = Stopwatch.GetTimestamp();
+                if (known.TryGetValue(page.Id, out ManifestPage? old)
+                    && old.Revision == page.RevisionId
+                    && old.Title == page.Title
+                    && old.SourceFingerprint == fingerprints.ComputeSource(old.Facts.Inclusions, titles))
+                {
+                    facts[page.Id] = old.Facts;
+                    analyzing?.Skipped();
+                    return;
+                }
 
-            PageAnalysis analysis = Analyze(analyzer, page);
-            analyses[page.Id] = analysis;
-            facts[page.Id] = analysis.Facts;
-        });
+                PageAnalysis analysis = Analyze(analyzer, page);
+                analyses[page.Id] = analysis;
+                facts[page.Id] = analysis.Facts;
+                analyzing?.Processed(started);
+            });
+            analyzing?.Complete();
+        }
 
         // 2. Types and paths need the facts of every page, and links need every path.
         var classifier = new PageClassifier(titles);
@@ -68,39 +85,46 @@ public static class ConversionPipeline
         var current = new ManifestPage[pages.Count];
         int converted = 0;
         int written = 0;
-        Parallel.For(0, pages.Count, i =>
+        using (ConsoleProgress.Phase? converting = progress?.StartPhase("Converting", pages.Count))
         {
-            WikiPage page = pages[i];
-            PageFacts pageFacts = facts[page.Id];
-            string path = paths.GetPath(page.Id);
-            List<string> aliases = Aliases(page, pageFacts.DisplayTitle, titles);
-            string output = fingerprints.ComputeOutput(types[page.Id], path, aliases, pageFacts.Links, links);
-            if (!analyses.TryGetValue(page.Id, out PageAnalysis? analysis)
-                && known[page.Id] is var old && old.OutputFingerprint == output && store.Exists(path))
+            Parallel.For(0, pages.Count, i =>
             {
-                current[i] = old;
-                return;
-            }
+                long started = Stopwatch.GetTimestamp();
+                WikiPage page = pages[i];
+                PageFacts pageFacts = facts[page.Id];
+                string path = paths.GetPath(page.Id);
+                List<string> aliases = Aliases(page, pageFacts.DisplayTitle, titles);
+                string output = fingerprints.ComputeOutput(types[page.Id], path, aliases, pageFacts.Links, links);
+                if (!analyses.TryGetValue(page.Id, out PageAnalysis? analysis)
+                    && known[page.Id] is var old && old.OutputFingerprint == output && store.Exists(path))
+                {
+                    current[i] = old;
+                    converting?.Skipped();
+                    return;
+                }
 
-            analysis ??= Analyze(analyzer, page);
-            Interlocked.Increment(ref converted);
-            if (store.Write(path, emitter.Emit(analysis, new EmitContext(types[page.Id], path, aliases, links))))
-            {
-                Interlocked.Increment(ref written);
-            }
+                analysis ??= Analyze(analyzer, page);
+                Interlocked.Increment(ref converted);
+                if (store.Write(path, emitter.Emit(analysis, new EmitContext(types[page.Id], path, aliases, links))))
+                {
+                    Interlocked.Increment(ref written);
+                }
 
-            current[i] = new ManifestPage(
-                page.Id,
-                page.Title,
-                path,
-                types[page.Id],
-                page.RevisionId,
-                page.Timestamp.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                aliases,
-                fingerprints.ComputeSource(pageFacts.Inclusions, titles),
-                output,
-                pageFacts);
-        });
+                current[i] = new ManifestPage(
+                    page.Id,
+                    page.Title,
+                    path,
+                    types[page.Id],
+                    page.RevisionId,
+                    page.Timestamp.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    aliases,
+                    fingerprints.ComputeSource(pageFacts.Inclusions, titles),
+                    output,
+                    pageFacts);
+                converting?.Processed(started);
+            });
+            converting?.Complete();
+        }
 
         // 4. Obsolete files, indexes, and the manifest last: if anything fails before, the next run repeats it.
         var live = current.Select(page => page.Path).ToHashSet(StringComparer.Ordinal);
